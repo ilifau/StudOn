@@ -26,8 +26,14 @@ class ilServicesMembershipSuite extends TestSuite
     {
         /** @noRector  */
         require_once("./Services/Membership/test/ilWaitingListTest.php");
+        // fau: memberExport - include education export tests
+        require_once("./Services/Membership/test/ilMemberExportTest.php");
+        // fau.
         $suite = new ilServicesMembershipSuite();
         $suite->addTestSuite("ilWaitingListTest");
+        // fau: memberExport - include education export tests
+        $suite->addTestSuite("ilMemberExportTest");
+        // fau.
 
         return $suite;
     }

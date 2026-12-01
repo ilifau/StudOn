@@ -46,7 +46,9 @@ class ilMemberExport
     protected ilUserFormSettings $settings;
     protected ilPrivacySettings $privacy;
     protected ?ilCSVWriter $csv = null;
-    protected ?ilExcel $worksheet = null;
+    // fau: memberExport - use Excel wrapper for text wrapping
+    protected ?FAU\Ilias\Excel $worksheet = null;
+    // fau.
 
     private array $user_ids = array();
     private array $user_course_data = array();
@@ -178,7 +180,9 @@ class ilMemberExport
 
     public function createExcel(): void
     {
-        $this->worksheet = new ilExcel();
+        // fau: memberExport - use Excel wrapper for text wrapping
+        $this->worksheet = new FAU\Ilias\Excel();
+        // fau.
         $this->worksheet->addSheet($this->lng->txt("members"));
         $this->write();
 
@@ -510,7 +514,11 @@ class ilMemberExport
                         global $DIC;
                         if (!$this->agreement_needed or $this->agreement[$usr_id]['accepted']) {
                             $educations = $DIC->fau()->user()->getEducationsAsText((int) $usr_id, (int) $this->getRefId());
-                            $educations = $DIC->fau()->tools()->convert()->quoteForExport($educations);
+                            if ($this->getExportType() === self::EXPORT_CSV) {
+                                $educations = $DIC->fau()->tools()->convert()->quoteForExport($educations);
+                            } elseif ($this->getExportType() === self::EXPORT_EXCEL) {
+                                $this->worksheet->setWrapText($this->worksheet->getCoordByColumnAndRow($col, $row + 1));
+                            }
                             $this->addCol($educations, $row, $col++);
                         } else {
                             $this->addCol('', $row, $col++);
