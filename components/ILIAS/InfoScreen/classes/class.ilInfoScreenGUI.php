@@ -1369,9 +1369,13 @@ class ilInfoScreenGUI
                         $i = 0;
                         foreach ($users as $user_id) {
                             if ($userObj = ilObjectFactory::getInstanceByObjId($user_id, false)) {
+                                if (!$userObj instanceof ilObjUser) {
+                                    throw new UnexpectedValueException("Object $user_id is not a user");
+                                }
+
                                 if ($userObj->hasPublicProfile()) {
-                                    $this->ctrl->setParameterByClass("ilpublicuserprofilegui", "user_id", $userObj->getId());
-                                    $userlist[] = '<a href=' . $this->ctrl->getLinkTargetByClass("ilpublicuserprofilegui", "getHTML") . '>'
+                                    $this->ctrl->setParameterByClass(PublicProfileGUI::class, "user_id", $userObj->getId());
+                                    $userlist[] = '<a href=' . $this->ctrl->getLinkTargetByClass([ilPublicProfileBaseClassGUI::class, PublicProfileGUI::class], "getHTML") . '>'
                                         . $userObj->getLogin() . '</a>';
                                 } else {
                                     $userlist[] = $userObj->getLogin();
