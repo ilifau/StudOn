@@ -251,6 +251,7 @@ administration#:#language_settings#:#Language Settings###23 08 2007 new variable
 administration#:#language_statistics#:#Statistics###23 08 2007 new variable
 administration#:#language_translation#:#Page translation###29 10 2025 new variable
 administration#:#language_translation_enabled#:#Page translation enabled###23 08 2007 new variable
+administration#:#language_unsupported_characters#:#Nothing was saved. The following entries contain invalid or unsupported characters (e.g. emojis): %s###17 11 2026 new variable
 administration#:#language_variables_saved#:#The changes to the language variables were saved successfully.###29 07 2022 new variable
 administration#:#log_scan#:#Документиране на резултатите от сканирането
 administration#:#log_scan_desc#:#Запис на резултатите от сканирането във файл 'scanlog.log' в директорията с данни на клиента.
@@ -2019,7 +2020,7 @@ assessment#:#uploaded_material#:#Зареден материал
 assessment#:#use_previous_solution#:#Use Previous Solution###31 08 2017 new variable
 assessment#:#use_previous_solution_advice#:#The shown solution for the question is your previously given one. You have to confirm the adoption of the solution, if you like to use it without any change. ###31 08 2017 new variable
 assessment#:#user_has_finished_a_test#:#A participant has finished a test.###27 01 2015 new variable
-assessment#:#user_ip_outside_range#:#You are not allowed to access the test from this IP.###26 08 2024 new variable
+assessment#:#user_ip_outside_range#:#You are not allowed to start the test from this IP address.###26 08 2024 new variable
 assessment#:#user_not_invited#:#You are not supposed to take this exam.###06 09 2006 new variable
 assessment#:#usr_manscoring_complete#:#Marke as 'scored'###29 10 2025 new variable
 assessment#:#value_between_x_and_y#:#The value should be between %s and %s###25 02 2007 new variable
@@ -2207,6 +2208,8 @@ awrn#:#user_awrn_default#:#По подразбиране
 awrn#:#user_awrn_hide#:#Скриване на състоянието ми
 awrn#:#user_awrn_show#:#Покажи състоянието ми
 background_tasks#:#abort#:#Прекратяване
+background_tasks#:#background_task_garbage_collection#:#Background Tasks GC###17 11 2026 new variable
+background_tasks#:#background_task_garbage_collection_info#:#This job cleans up stale tasks and related database tables.###17 11 2026 new variable
 background_tasks#:#background_tasks#:#Задачи на заден план
 background_tasks#:#background_tasks_running#:#Забавени задачи
 background_tasks#:#completed#:#Завършено
@@ -7299,6 +7302,8 @@ content#:#cont_versions#:#Versions###06 11 2008 new variable
 content#:#cont_whole_glossary#:#Whole Glossary###16 07 2010 new variable
 content#:#cont_width#:#Ширина
 content#:#cont_width_height_info#:#The size of the display can be set at a fixed size. 950 pixels for Width and 650 pixels for Height are proven values for setting the size. If no entry is made the browser will determine the size of the display.###25 10 2015 new variable
+content#:#cont_width_px_perc#:#Width###17 11 2026 new variable
+content#:#cont_width_px_perc_info#:#(e.g. px or % value)###17 11 2026 new variable
 content#:#cont_wiki_link_dialog#:#Link to Wiki Page (Dialog)###30 08 2015 new variable
 content#:#cont_wiki_page#:#Wiki Page###30 12 2013 new variable
 content#:#cont_wiki_page_link#:#Wiki Page Link###15 09 2008 new variable
@@ -12988,8 +12993,6 @@ mst#:#mst_profile_fulfilled#:#Not met, yet###07 02 2020 new variable
 mst#:#mst_profile_not_fulfilled#:#Fulfilled###07 02 2020 new variable
 mst#:#mst_select_course#:#Select Course###31 08 2017 new variable
 mst#:#mst_show_courses#:#Enrolments###31 08 2017 new variable
-news#:#lso_news_online_title#:#A new learning sequence object is online!###07 02 2020 new variable
-news#:#lso_news_online_txt#:#A new object for your learning sequence was just published.###07 02 2020 new variable
 news#:#new_test_online#:#The Test was set online.###31 08 2017 new variable
 news#:#news_1_file_created#:#1 File has been added.###23 10 2007 new variable
 news#:#news_1_file_updated#:#1 File has been updated.###23 10 2007 new variable

@@ -35,35 +35,35 @@ class ilTestRandomQuestionSetStagingPoolQuestionList implements Iterator
     /**
      * @var integer
      */
-    private $testObjId = -1;
+    private $test_obj_id = -1;
 
     /**
      * @var integer
      */
-    private $testId = -1;
+    private $test_id = -1;
 
     /**
      * @var integer
      */
-    private $poolId = -1;
+    private $pool_id = -1;
 
     /**
      * @var array
      */
-    private $taxFilters = [];
+    private $tax_filters = [];
 
     // fau: taxFilter/typeFilter - private variable
     // TODO-RND2017: rename to typesFilter (multiple types allowed)
     /**
      * @var array
      */
-    private $typeFilter = [];
+    private $type_filter = [];
     // fau.
 
     /**
      * @var array
      */
-    private $lifecycleFilter = [];
+    private $lifecycle_filter = [];
 
     /**
      * @var array
@@ -87,55 +87,60 @@ class ilTestRandomQuestionSetStagingPoolQuestionList implements Iterator
         $this->component_repository = $component_repository;
     }
 
-    public function setTestObjId($testObjId)
+    public function setTestObjId($test_obj_id)
     {
-        $this->testObjId = $testObjId;
+        $this->test_obj_id = $test_obj_id;
     }
 
     public function getTestObjId(): int
     {
-        return $this->testObjId;
+        return $this->test_obj_id;
     }
 
-    public function setTestId($testId)
+    public function setTestId($test_id)
     {
-        $this->testId = $testId;
+        $this->test_id = $test_id;
     }
 
     public function getTestId(): int
     {
-        return $this->testId;
+        return $this->test_id;
     }
 
-    public function setPoolId($poolId)
+    public function setPoolId($pool_id)
     {
-        $this->poolId = $poolId;
+        $this->pool_id = $pool_id;
     }
 
     public function getPoolId(): int
     {
-        return $this->poolId;
+        return $this->pool_id;
     }
 
-    public function addTaxonomyFilter($taxId, $taxNodes)
+    public function addTaxonomyFilter($tax_id, $tax_nodes)
     {
-        $this->taxFilters[$taxId] = $taxNodes;
+        $tax_id = (int) $tax_id;
+        if ($tax_id < 1) {
+            return;
+        }
+
+        $this->tax_filters[$tax_id] = $tax_nodes;
     }
 
     public function getTaxonomyFilters(): array
     {
-        return $this->taxFilters;
+        return $this->tax_filters;
     }
 
     // fau: taxFilter/typeFilter - getter/setter
     public function getTypeFilter()
     {
-        return $this->typeFilter;
+        return $this->type_filter;
     }
 
-    public function setTypeFilter($typeFilter)
+    public function setTypeFilter($type_filter)
     {
-        $this->typeFilter = $typeFilter;
+        $this->type_filter = $type_filter;
     }
     // fau.
 
@@ -144,17 +149,17 @@ class ilTestRandomQuestionSetStagingPoolQuestionList implements Iterator
      */
     public function getLifecycleFilter(): array
     {
-        return $this->lifecycleFilter;
+        return $this->lifecycle_filter;
     }
 
     /**
-     * @param array $lifecycleFilter
+     * @param array $lifecycle_filter
      */
-    public function setLifecycleFilter(array $lifecycleFilter)
+    public function setLifecycleFilter(array $lifecycle_filter)
     {
-        $this->lifecycleFilter = $lifecycleFilter;
+        $this->lifecycle_filter = $lifecycle_filter;
     }
-
+    
     // fau: taxGroupFilter - getters and setters
     public function getGroupTaxId(): ?int
     {
@@ -205,7 +210,7 @@ class ilTestRandomQuestionSetStagingPoolQuestionList implements Iterator
         $query = "
 			SELECT		{$this->getSortKey()}
 						qpl_questions.question_id,
-						qpl_qst_type.type_tag,
+						qpl_qst_type.type_tag AS question_type,
 						qpl_qst_type.plugin,
 						qpl_qst_type.plugin_name
 
@@ -250,55 +255,55 @@ class ilTestRandomQuestionSetStagingPoolQuestionList implements Iterator
 
     private function getConditionalExpression(): string
     {
-        $CONDITIONS = $this->getTaxonomyFilterExpressions();
+        $conditions = $this->getTaxonomyFilterExpressions();
 
         // fau: taxFilter/typeFilter - add the type filter expression to conditions
-        $CONDITIONS = array_merge($CONDITIONS, $this->getTypeFilterExpressions());
+        $conditions = array_merge($conditions, $this->getTypeFilterExpressions());
         // fau.
 
-        $CONDITIONS = array_merge($CONDITIONS, $this->getLifecycleFilterExpressions());
+        $conditions = array_merge($conditions, $this->getLifecycleFilterExpressions());
 
-        $CONDITIONS = implode(' AND ', $CONDITIONS);
+        $conditions = implode(' AND ', $conditions);
 
-        return strlen($CONDITIONS) ? 'AND ' . $CONDITIONS : '';
+        return strlen($conditions) ? 'AND ' . $conditions : '';
     }
 
     private function getTaxonomyFilterExpressions(): array
     {
         $expressions = [];
 
-        foreach ($this->getTaxonomyFilters() as $taxId => $tax_nodes) {
-            $questionIds = [];
+        foreach ($this->getTaxonomyFilters() as $tax_id => $tax_nodes) {
+            $question_ids = [];
 
-            $forceBypass = true;
+            $force_bypass = true;
 
-            foreach ($tax_nodes as $taxNode) {
-                $forceBypass = false;
+            foreach ($tax_nodes as $tax_node) {
+                $force_bypass = false;
 
-                $taxTree = new ilTaxonomyTree($taxId);
+                $tax_tree = new ilTaxonomyTree($tax_id);
 
-                $taxNodeAssignment = new ilTaxNodeAssignment('tst', $this->getTestObjId(), 'quest', $taxId);
+                $tax_node_assignment = new ilTaxNodeAssignment('tst', $this->getTestObjId(), 'quest', $tax_id);
 
-                $subNodes = $taxTree->getSubTreeIds((int) $taxNode);
-                $subNodes[] = $taxNode;
+                $sub_nodes = $tax_tree->getSubTreeIds((int) $tax_node);
+                $sub_nodes[] = $tax_node;
 
-                $taxItems = $taxNodeAssignment->getAssignmentsOfNode($subNodes);
+                $tax_items = $tax_node_assignment->getAssignmentsOfNode($sub_nodes);
 
                 // fau: taxGroupFilter - collect the questions per group node
-                if ((int) $taxId === $this->getGroupTaxId()) {
-                    $this->grouped_questions[(int) $taxNode] = array_values(array_unique(
-                        array_map(static fn(array $item): int => (int) $item['item_id'], $taxItems)
+                if ((int) $tax_id === $this->getGroupTaxId()) {
+                    $this->grouped_questions[(int) $tax_node] = array_values(array_unique(
+                        array_map(static fn(array $item): int => (int) $item['item_id'], $tax_items)
                     ));
                 }
                 // fau.
 
-                foreach ($taxItems as $taxItem) {
-                    $questionIds[$taxItem['item_id']] = $taxItem['item_id'];
+                foreach ($tax_items as $tax_item) {
+                    $question_ids[$tax_item['item_id']] = $tax_item['item_id'];
                 }
             }
 
-            if (!$forceBypass) {
-                $expressions[] = $this->db->in('question_id', $questionIds, false, 'integer');
+            if (!$force_bypass) {
+                $expressions[] = $this->db->in('question_id', $question_ids, false, 'integer');
             }
         }
 
@@ -307,9 +312,9 @@ class ilTestRandomQuestionSetStagingPoolQuestionList implements Iterator
 
     private function getLifecycleFilterExpressions(): array
     {
-        if (count($this->lifecycleFilter)) {
+        if (count($this->lifecycle_filter)) {
             return [
-                $this->db->in('lifecycle', $this->lifecycleFilter, false, 'text')
+                $this->db->in('lifecycle', $this->lifecycle_filter, false, 'text')
             ];
         }
 
@@ -319,9 +324,9 @@ class ilTestRandomQuestionSetStagingPoolQuestionList implements Iterator
     // fau: taxFilter/typeFilter - get the expressions for a type filter
     private function getTypeFilterExpressions(): array
     {
-        if (count($this->typeFilter)) {
+        if (count($this->type_filter)) {
             return [
-                $this->db->in('question_type_fi', $this->typeFilter, false, 'integer')
+                $this->db->in('question_type_fi', $this->type_filter, false, 'integer')
             ];
         }
 
@@ -329,20 +334,20 @@ class ilTestRandomQuestionSetStagingPoolQuestionList implements Iterator
     }
     // fau;
 
-    private function isActiveQuestionType(array $questionData): bool
+    private function isActiveQuestionType(array $question_data): bool
     {
-        if (!isset($questionData['plugin'])) {
+        if (!isset($question_data['plugin'])) {
             return false;
         }
 
-        if (!$questionData['plugin']) {
+        if (!$question_data['plugin']) {
             return true;
         }
 
         if (!$this->component_repository->getComponentByTypeAndName(
             ilComponentInfo::TYPE_COMPONENT,
             'TestQuestionPool'
-        )->getPluginSlotById('qst')->hasPluginName($questionData['plugin_name'])) {
+        )->getPluginSlotById('qst')->hasPluginName($question_data['plugin_name'])) {
             return false;
         }
 
@@ -355,51 +360,20 @@ class ilTestRandomQuestionSetStagingPoolQuestionList implements Iterator
                 'qst'
             )
             ->getPluginByName(
-                $questionData['plugin_name']
+                $question_data['plugin_name']
             )->isActive();
     }
 
     public function resetQuestionList()
     {
         $this->questions = [];
-        $this->taxFilters = [];
-        $this->typeFilter = [];
-        $this->poolId = -1;
+        $this->tax_filters = [];
+        $this->type_filter = [];
+        $this->pool_id = -1;
         // fau: taxGroupFilter - reset the groups of the previous rule
         $this->grouped_questions = [];
         // fau.
     }
-
-    // fau: taxGroupFilter - select questions from a random group
-    public function getSelectedQuestions(): array
-    {
-        if ($this->getSelectSize() <= 0) {
-            return [];
-        }
-
-        $candidates = [];
-        if ($this->getGroupTaxId()) {
-            $valid_groups = [];
-            foreach ($this->grouped_questions as $node_questions) {
-                $filtered = array_values(array_intersect($this->questions, $node_questions));
-                if (count($filtered) >= $this->getSelectSize()) {
-                    $valid_groups[] = $filtered;
-                }
-            }
-            if ($valid_groups === []) {
-                return [];
-            }
-            $candidates = $valid_groups[array_rand($valid_groups)];
-        } elseif (count($this->questions) >= $this->getSelectSize()) {
-            $candidates = $this->questions;
-        } else {
-            return [];
-        }
-
-        $selected_keys = (array) array_rand($candidates, $this->getSelectSize());
-        return array_values(array_intersect_key($candidates, array_flip($selected_keys)));
-    }
-    // fau.
 
     public function getQuestions(): array
     {
@@ -434,7 +408,7 @@ class ilTestRandomQuestionSetStagingPoolQuestionList implements Iterator
         return key($this->questions) !== null;
     }
 
-    public static function updateSourceQuestionPoolId($testId, $oldPoolId, $newPoolId)
+    public static function updateSourceQuestionPoolId($test_id, $old_pool_id, $new_pool_id)
     {
         global $DIC;
         $db = $DIC['ilDB'];
@@ -444,7 +418,7 @@ class ilTestRandomQuestionSetStagingPoolQuestionList implements Iterator
         $db->manipulateF(
             $query,
             ['integer', 'integer', 'integer'],
-            [$newPoolId, $testId, $oldPoolId]
+            [$new_pool_id, $test_id, $old_pool_id]
         );
     }
 }

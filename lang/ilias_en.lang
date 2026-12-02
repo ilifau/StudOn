@@ -251,6 +251,7 @@ administration#:#language_settings#:#Language Settings
 administration#:#language_statistics#:#Statistics
 administration#:#language_translation#:#Page translation
 administration#:#language_translation_enabled#:#Page translation enabled
+administration#:#language_unsupported_characters#:#Nothing was saved. The following entries contain invalid or unsupported characters (e.g. emojis): %s
 administration#:#language_variables_saved#:#The changes to the language variables were saved successfully.
 administration#:#log_scan#:#Log scan results
 administration#:#log_scan_desc#:#Write scan results to ‘scanlog.log’ in client data directory.
@@ -1002,7 +1003,7 @@ assessment#:#passed_short#:#passed
 assessment#:#passed_status#:#Passed Status
 assessment#:#passes_finished#:#%s passes
 assessment#:#percentage#:#Percentage
-assessment#:#percentage_points_achieved#:#Reached Points
+assessment#:#percentage_points_achieved#:#Average Percentage
 assessment#:#percentile#:#Percentile
 assessment#:#personal_settings_apply#:#Apply Settings Template
 assessment#:#personal_settings_apply_changed_confirmation#:#The current test settings will be overwritten with the settings from the selected template. This also overwrites the Selection of Test Questions. The process cannot be undone!
@@ -2013,7 +2014,7 @@ assessment#:#uploaded_material#:#Uploaded Material
 assessment#:#use_previous_solution#:#Use previous solution
 assessment#:#use_previous_solution_advice#:#The solution shown is your solution from the last time you took this test. To adopt this previous solution without any changes, you need to select the ‘Use previous solution’ checkbox beneath the question.
 assessment#:#user_has_finished_a_test#:#A participant has finished a test.
-assessment#:#user_ip_outside_range#:#You are not allowed to access the test from this IP.
+assessment#:#user_ip_outside_range#:#You are not allowed to start the test from this IP address.
 assessment#:#user_not_invited#:#You are not supposed to take this test.
 assessment#:#usr_manscoring_complete#:#Marked as 'scored'
 assessment#:#value_between_x_and_y#:#The value should be between %s and %s
@@ -2201,6 +2202,8 @@ awrn#:#user_awrn_default#:#Default
 awrn#:#user_awrn_hide#:#Hide my status
 awrn#:#user_awrn_show#:#Show my status
 background_tasks#:#abort#:#Abort
+background_tasks#:#background_task_garbage_collection#:#Background Tasks GC
+background_tasks#:#background_task_garbage_collection_info#:#This job cleans up stale tasks and related database tables.
 background_tasks#:#background_tasks#:#Background Tasks
 background_tasks#:#background_tasks_running#:#Background Tasks
 background_tasks#:#completed#:#Completed
@@ -7294,6 +7297,8 @@ content#:#cont_versions#:#Versions
 content#:#cont_whole_glossary#:#Whole Glossary
 content#:#cont_width#:#Width in pixels
 content#:#cont_width_height_info#:#The presentation can be set to a fixed size. 950 pixels for width and 650 pixels for height are proven values for setting the size. If no value is entered the browser will determine the size of the presentation.
+content#:#cont_width_px_perc#:#Width
+content#:#cont_width_px_perc_info#:#(e.g. px or % value)
 content#:#cont_wiki_link_dialog#:#Wiki Page (Dialog)
 content#:#cont_wiki_page#:#Wiki Page
 content#:#cont_wiki_page_link#:#Wiki Page Link
@@ -13014,8 +13019,6 @@ mst#:#mst_profile_fulfilled#:#Not met, yet
 mst#:#mst_profile_not_fulfilled#:#Fulfilled
 mst#:#mst_select_course#:#Select Course
 mst#:#mst_show_courses#:#Course Memberships
-news#:#lso_news_online_title#:#A new learning sequence object is online!
-news#:#lso_news_online_txt#:#A new object for your learning sequence was just published.
 news#:#new_test_online#:#The test was set online.
 news#:#news_1_file_created#:#One file has been added.
 news#:#news_1_file_updated#:#One file has been updated.

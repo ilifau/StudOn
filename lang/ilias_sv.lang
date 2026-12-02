@@ -251,6 +251,7 @@ administration#:#language_settings#:#Språkinställningar
 administration#:#language_statistics#:#Statistik
 administration#:#language_translation#:#Page translation###29 10 2025 new variable
 administration#:#language_translation_enabled#:#Sidöversättning aktiverad
+administration#:#language_unsupported_characters#:#Nothing was saved. The following entries contain invalid or unsupported characters (e.g. emojis): %s###17 11 2026 new variable
 administration#:#language_variables_saved#:#Ändringarna av språkvariablerna har sparats framgångsrikt.
 administration#:#log_scan#:#Registrera resultaten av undersökningen
 administration#:#log_scan_desc#:#Spara undersökningsresultaten i filen 'scanlog.log' i kundens datakatalog
@@ -2019,7 +2020,7 @@ assessment#:#uploaded_material#:#Uppladdade material
 assessment#:#use_previous_solution#:#Använd tidigare lösning
 assessment#:#use_previous_solution_advice#:#Lösningen som visas har tidigare lämnats in av dig. Du måste bekräfta antagandet av denna lösning under frågan om du vill anta lösningen utan ändringar.
 assessment#:#user_has_finished_a_test#:#En deltagare har avslutat ett test.
-assessment#:#user_ip_outside_range#:#You are not allowed to access the test from this IP.###26 08 2024 new variable
+assessment#:#user_ip_outside_range#:#You are not allowed to start the test from this IP address.###26 08 2024 new variable
 assessment#:#user_not_invited#:#Du är inte en deltagare i provet.
 assessment#:#usr_manscoring_complete#:#Marke as 'scored'###29 10 2025 new variable
 assessment#:#value_between_x_and_y#:#Värdet måste vara mellan %s och %s
@@ -2207,6 +2208,8 @@ awrn#:#user_awrn_default#:#Standard
 awrn#:#user_awrn_hide#:#Visa inte
 awrn#:#user_awrn_show#:#Display
 background_tasks#:#abort#:#Avbryt
+background_tasks#:#background_task_garbage_collection#:#Background Tasks GC###17 11 2026 new variable
+background_tasks#:#background_task_garbage_collection_info#:#This job cleans up stale tasks and related database tables.###17 11 2026 new variable
 background_tasks#:#background_tasks#:#Bakgrundsuppgifter
 background_tasks#:#background_tasks_running#:#Bakgrundsuppgifter
 background_tasks#:#completed#:#Fullbordad
@@ -4826,7 +4829,7 @@ common#:#msg_no_perm_paste#:#Du har inte tillräckligt tillstånd för att infog
 common#:#msg_no_perm_paste_object_in_folder#:#Du har inte tillräcklig behörighet för att infoga objektet %s i mappen %s.
 common#:#msg_no_perm_perm#:#Du har inte tillräcklig behörighet för att komma åt rättighetsinställningarna!
 common#:#msg_no_perm_read#:#Du har inte tillräcklig behörighet för att komma åt detta objekt.
-common#:#msg_no_perm_read_item#:#Du har inte behörighet att komma åt objektet '%s'.
+common#:#msg_no_perm_read_item#:#Du har inte behörighet att komma åt objektet.
 common#:#msg_no_perm_read_lm#:#Du har inte tillräcklig behörighet för att visa denna utbildningsmodul.
 common#:#msg_no_perm_view_roles_of_user#:#You have no permission to view the role assignment of this user###29 10 2025 new variable
 common#:#msg_no_perm_write#:#Du har inte skrivtillstånd!
@@ -7299,6 +7302,8 @@ content#:#cont_versions#:#Versioner
 content#:#cont_whole_glossary#:#Övergripande ordlista
 content#:#cont_width#:#Bredd
 content#:#cont_width_height_info#:#Storleken på displayen kan specificeras. I praktiken har en bredd på 950 pixlar och en höjd på 650 pixlar visat sig vara användbar. Om ingen specifikation görs bestämmer webbläsaren fönsterstorleken.
+content#:#cont_width_px_perc#:#Width###17 11 2026 new variable
+content#:#cont_width_px_perc_info#:#(e.g. px or % value)###17 11 2026 new variable
 content#:#cont_wiki_link_dialog#:#Wiki-sida (dialog)
 content#:#cont_wiki_page#:#Wiki-sida
 content#:#cont_wiki_page_link#:#Länk till Wiki-sida
@@ -12988,8 +12993,6 @@ mst#:#mst_profile_fulfilled#:#Achieved
 mst#:#mst_profile_not_fulfilled#:#Not yet reached
 mst#:#mst_select_course#:#Välj kurs
 mst#:#mst_show_courses#:#Anmälningar
-news#:#lso_news_online_title#:#Nytt inlärningssekvensobjekt är online!
-news#:#lso_news_online_txt#:#Ett nytt objekt för din inlärningssekvens har precis lagts online.
 news#:#new_test_online#:#Testet har kopplats upp online.
 news#:#news_1_file_created#:#En fil har lagts till.
 news#:#news_1_file_updated#:#En fil har uppdaterats.
