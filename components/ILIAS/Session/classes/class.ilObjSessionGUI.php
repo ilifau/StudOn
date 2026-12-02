@@ -785,14 +785,11 @@ class ilObjSessionGUI extends ilObjectGUI implements ilDesktopItemHandling
 
     protected function saveAndAssignMaterialsObject(): void
     {
-        $this->saveObject(false);
-
-        $this->ctrl->setParameter($this, 'ref_id', $this->object->getRefId());
-        $this->ctrl->setParameter($this, 'new_type', '');
-        $this->ctrl->redirect($this, 'materials');
+        $this->checkPermission('manage_materials');
+        $this->saveObject(true);
     }
 
-    public function saveObject(bool $a_redirect_on_success = true): void
+    public function saveObject(bool $redirect_to_materials_on_success = false): void
     {
         $ilUser = $this->user;
         $object_service = $this->object_service;
@@ -870,7 +867,11 @@ class ilObjSessionGUI extends ilObjectGUI implements ilDesktopItemHandling
 
         $this->createRecurringSessions((bool) $this->form->getInput("lp_preset"));
 
-        if ($a_redirect_on_success) {
+        if ($redirect_to_materials_on_success) {
+            $this->ctrl->setParameter($this, 'ref_id', $this->object->getRefId());
+            $this->ctrl->setParameter($this, 'new_type', '');
+            $this->ctrl->redirect($this, 'materials');
+        } else {
             $this->tpl->setOnScreenMessage('info', $this->lng->txt('event_add_new_event'), true);
             $this->ctrl->returnToParent($this);
         }
@@ -979,6 +980,7 @@ class ilObjSessionGUI extends ilObjectGUI implements ilDesktopItemHandling
 
     public function editObject(): void
     {
+        $this->checkPermission('write');
         $this->tabs_gui->setTabActive('settings');
 
         $this->initForm('edit');
@@ -988,6 +990,7 @@ class ilObjSessionGUI extends ilObjectGUI implements ilDesktopItemHandling
 
     public function updateObject(): void
     {
+        $this->checkPermission('write');
         $object_service = $this->object_service;
 
         $old_autofill = $this->object->hasWaitingListAutoFill();
@@ -1095,6 +1098,7 @@ class ilObjSessionGUI extends ilObjectGUI implements ilDesktopItemHandling
      */
     public function updateSessionTypeObject(): void
     {
+        $this->checkPermission('write');
         ilDidacticTemplateUtils::switchTemplate(
             $this->object->getRefId(),
             (int) $this->http->request()->getParsedBody()['sess_type']
@@ -1131,6 +1135,7 @@ class ilObjSessionGUI extends ilObjectGUI implements ilDesktopItemHandling
      */
     protected function initContainer(bool $a_init_participants = false)
     {
+        $this->checkPermission('manage_materials');
         $tree = $this->tree;
 
         $is_course = $is_group = false;
@@ -1165,6 +1170,7 @@ class ilObjSessionGUI extends ilObjectGUI implements ilDesktopItemHandling
 
     public function materialsObject(): void
     {
+        $this->checkPermission('manage_materials');
         $this->tabs_gui->activateTab('materials');
 
         $parent_ref_id = $this->tree->getParentId($this->object->getRefId());
@@ -1232,6 +1238,7 @@ class ilObjSessionGUI extends ilObjectGUI implements ilDesktopItemHandling
 
     public function removeMaterialsObject(): void
     {
+        $this->checkPermission('manage_materials');
         $items_checked = $this->requested_items;
 
         $this->event_items = new ilEventItems($this->object->getId());
@@ -1242,6 +1249,7 @@ class ilObjSessionGUI extends ilObjectGUI implements ilDesktopItemHandling
 
     public function saveMaterialsObject(): void
     {
+        $this->checkPermission('manage_materials');
         $this->event_items = new ilEventItems($this->object->getId());
         $db_items = $this->event_items->getItems();
 
