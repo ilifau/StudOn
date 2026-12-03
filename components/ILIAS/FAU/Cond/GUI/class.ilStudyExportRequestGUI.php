@@ -11,13 +11,15 @@ class ilStudyExportRequestGUI
 {
     /** @var ilGlobalTemplate  */
     public $tpl;
+    private ?string $form_action;
 
-    public function __construct()
+    public function __construct(?string $form_action = null)
     {
         global $DIC;
 
         $DIC->language()->loadLanguageModule('registration');
 
+        $this->form_action = $form_action;
         $this->tpl = $DIC->ui()->mainTemplate();
         $this->tpl->setTitle("Antrag auf Teilnehmerdaten-Export");
     }
@@ -58,7 +60,7 @@ class ilStudyExportRequestGUI
             $tpl->touchBlock('hasright_message');
         } else {
             $tpl->setCurrentBlock('export_request');
-            $tpl->setVariable("FORMACTION", "goto.php?target=studon_exportrequest&cmd=post&cmdClass=ilstudyexportrequestgui");
+            $tpl->setVariable("FORMACTION", $this->form_action ?? "goto.php?target=studon_exportrequest&cmd=post&cmdClass=ilstudyexportrequestgui");
             $tpl->setVariable("LOGIN", $ilUser->getLogin());
             ilDatePresentation::setUseRelativeDates(false);
             $tpl->setVariable("DATE", ilDatePresentation::formatDate(new ilDate(time(), IL_CAL_UNIX)));
@@ -67,7 +69,9 @@ class ilStudyExportRequestGUI
         }
 
         $this->tpl->setContent($tpl->get());
-        $this->tpl->printToStdout();
+        if ($this->form_action === null) {
+            $this->tpl->printToStdout();
+        }
     }
 
 
@@ -94,11 +98,21 @@ class ilStudyExportRequestGUI
             [],
             false
         );
-        $mail->sendMail($mail_data); 
+        $errors = $mail->sendMail($mail_data);
+        if ($errors !== []) {
+            global $DIC;
+            $DIC->language()->loadLanguageModule('mail');
+            $formatter = new ilMailErrorFormatter($DIC->language());
+            $this->tpl->setOnScreenMessage('failure', $formatter->format($errors));
+            $this->showRequestForm();
+            return;
+        }
             
         $tpl = new ilTemplate("tpl.export_request.html", true, true, "components/ILIAS/FAU/Cond/GUI");
         $tpl->touchBlock('sent_message');
         $this->tpl->setContent($tpl->get());
-        $this->tpl->printToStdout();
+        if ($this->form_action === null) {
+            $this->tpl->printToStdout();
+        }
     }
 }

@@ -101,20 +101,35 @@ class ilMemberExportGUI
         global $DIC;
 
         $ilAccess = $DIC['ilAccess'];
-       // fau: extendedAccess - jump to export request form if not granted
+       // fau: extendedAccess - show the export request form if not granted
        $privacy = ilPrivacySettings::getInstance();
        $enabled = $this->type == 'crs' ? $privacy->enabledCourseExport() : $privacy->enabledGroupExport();
 
        if (!$ilAccess->checkAccess('manage_members', '', $this->ref_id) or !$enabled) {
            $this->tpl->setOnScreenMessage('failure', $this->lng->txt('permission_denied'), true);
            $this->ctrl->returnToParent($this);
-       } elseif (!ilPrivacySettings::_checkExtendedAccess()) {
-           ilUtil::redirect("goto.php?target=studon_exportrequest");
        }
-       // fau.
-        $next_class = $this->ctrl->getNextClass($this);
-        $cmd = $this->ctrl->getCmd();
 
+       $cmd = $this->ctrl->getCmd();
+       $extended_access = ilPrivacySettings::_checkExtendedAccess();
+       if (!$extended_access || in_array($cmd, ['submitRequest', 'cancel'], true)) {
+           $request = new ilStudyExportRequestGUI($this->ctrl->getFormAction($this));
+           if ($this->http->request()->getMethod() === 'POST' && $cmd === 'cancel') {
+               $request->cancel();
+           } elseif ($this->http->request()->getMethod() === 'POST' && $cmd === 'submitRequest' && !$extended_access) {
+               $request->submitRequest();
+           } else {
+               if (!$extended_access) {
+                   $this->tpl->setOnScreenMessage('failure', $this->lng->txt('permission_denied'));
+               }
+               $request->showRequestForm();
+           }
+           return;
+       }
+
+        $next_class = $this->ctrl->getNextClass($this);
+       // fau.
+       
         // fau: regLog - check admin permission for registration log export
         global $DIC;
         if ($cmd == 'exportLog' && !Cust::administrationIsVisible()) {
