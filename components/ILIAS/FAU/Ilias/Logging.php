@@ -125,9 +125,12 @@ class Logging
     protected function getUserEntry(int $user_id) : string
     {
         if (!isset($this->user_cache[$user_id])) {
-            $user = new \ilObjUser($user_id);
-            
-            $this->user_cache[$user_id] = $user->getFullname(50) . ' (' . $user->getLogin() . ')';
+            if (!\ilObjUser::userExists([$user_id])) {
+                $this->user_cache[$user_id] = 'Unknown user (ID: ' . $user_id . ')';
+            } else {
+                $user = new \ilObjUser($user_id);
+                $this->user_cache[$user_id] = $user->getFullname(50) . ' (' . $user->getLogin() . ')';
+            }
         }
         return $this->user_cache[$user_id];
     }
