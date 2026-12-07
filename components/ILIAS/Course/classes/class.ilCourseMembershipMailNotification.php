@@ -125,7 +125,6 @@ class ilCourseMembershipMailNotification extends ilMailNotification
     public function getWaitingList()
     {
         if (!isset($this->waiting_list)) {
-            include_once('./Modules/Course/classes/class.ilCourseWaitingList.php');
             $this->waiting_list = new ilCourseWaitingList(ilObject::_lookupObjectId($this->getRefId()));
         } else {
             return $this->waiting_list;

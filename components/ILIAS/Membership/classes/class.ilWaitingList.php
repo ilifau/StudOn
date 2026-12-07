@@ -147,7 +147,7 @@ abstract class ilWaitingList
      * @param int $a_usr_id
      * @param int|null $a_module_id
      */
-    public function updateModuleId($a_usr_id, $a_module_id)
+    public function updateModuleId($a_usr_id, $a_module_id, bool $raise_update_event = true)
     {
         global $DIC;
 
@@ -160,7 +160,9 @@ abstract class ilWaitingList
         $ilDB->manipulate($query);
 
         $this->users[$a_usr_id]['module_id'] = $a_module_id;
-        $this->raiseUpdateEvent($a_usr_id);
+        if ($raise_update_event) {
+            $this->raiseUpdateEvent($a_usr_id);
+        }
     }
     // fau.
 

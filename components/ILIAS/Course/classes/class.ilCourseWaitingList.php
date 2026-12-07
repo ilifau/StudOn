@@ -85,9 +85,9 @@ class ilCourseWaitingList extends ilWaitingList
              return false;
          }
  
-         $ilLog->write(__METHOD__ . ': Raise new event: Modules/Course addToLWaitingList');
+         $ilLog->write(__METHOD__ . ': Raise new event: components/ILIAS/Course addToWaitingList');
          $ilAppEventHandler->raise(
-             "Modules/Course",
+             "components/ILIAS/Course",
              'addToWaitingList',
              array(
                  'obj_id' => $this->getObjId(),

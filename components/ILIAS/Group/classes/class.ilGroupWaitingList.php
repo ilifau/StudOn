@@ -71,9 +71,9 @@ class ilGroupWaitingList extends ilWaitingList
             return false;
         }
 
-        $ilLog->write(__METHOD__ . ': Raise new event: Modules/Group addToWaitingList');
+        $ilLog->write(__METHOD__ . ': Raise new event: components/ILIAS/Group addToWaitingList');
         $ilAppEventHandler->raise(
-            "Modules/Group",
+            "components/ILIAS/Group",
             'addToWaitingList',
             array(
                 'obj_id' => $this->getObjId(),

@@ -264,7 +264,7 @@ abstract class Registration extends AbstractRegistration
                 }
 
                 // always store the module_id in the waiting list of the course
-                $this->waitingList->updateModuleId($this->user->getId(), $module_id);
+                $this->waitingList->updateModuleId($this->user->getId(), $module_id, !$added);
 
                 // can be to confirm, not to confirm or already confirmed
                 $to_confirm = $this->waitingList->getStatus($this->user->getId());
@@ -346,8 +346,8 @@ abstract class Registration extends AbstractRegistration
             $groupList = $group->getWaitingList();
 
             if (!$group->isOnWaitingList() && in_array($group->getRefId(), $group_ref_ids)) {
-                $groupList->addWithChecks($this->user->getId(), $groupParticipants->getRoleId(ilParticipants::IL_GRP_MEMBER), $subject, $to_confirm, $sub_time);
-                $groupList->updateModuleId($this->user->getId(), $module_id);
+                $added = $groupList->addWithChecks($this->user->getId(), $groupParticipants->getRoleId(ilParticipants::IL_GRP_MEMBER), $subject, $to_confirm, $sub_time);
+                $groupList->updateModuleId($this->user->getId(), $module_id, !$added);
             }
             elseif ($group->isOnWaitingList() && in_array($group->getRefId(), $group_ref_ids)) {
                 $groupList->updateSubject($this->user->getId(), $subject);
