@@ -139,6 +139,12 @@ abstract class ilTestRandomQuestionSetBuilder implements ilTestRandomSourcePoolD
 
         $this->staging_pool_question_list->loadQuestions();
 
+        // fau: taxGroupFilter - select questions from a group
+        if ($select) {
+            return $this->staging_pool_question_list->getSelectedQuestions();
+        }
+        // fau.
+
         return $this->staging_pool_question_list->getQuestions();
     }
 

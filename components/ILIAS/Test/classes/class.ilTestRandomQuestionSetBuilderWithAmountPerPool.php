@@ -37,6 +37,18 @@ class ilTestRandomQuestionSetBuilderWithAmountPerPool extends ilTestRandomQuesti
 
         $is_buildable = true;
         foreach ($this->source_pool_definition_list as $definition) {
+            // fau: taxGroupFilter - check the size of a sample group
+            if ($definition->getMappedGroupTaxId()) {
+                $group = $this->getQuestionSetForSourcePoolDefinition($definition);
+                if ($group->isSmallerThan($definition->getQuestionAmount())) {
+                    $this->check_messages[] = sprintf(
+                        $this->lng->txt('tst_msg_rand_quest_set_pass_not_buildable_group'),
+                        $definition->getSequencePosition()
+                    );
+                    $is_buildable = false;
+                }
+            }
+            // fau.
             $quantity_calculation = $quantities_distribution->calculateQuantities($definition);
             if ($quantity_calculation->isRequiredAmountGuaranteedAvailable()) {
                 continue;
