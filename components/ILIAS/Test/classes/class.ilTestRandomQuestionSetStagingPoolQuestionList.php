@@ -375,6 +375,37 @@ class ilTestRandomQuestionSetStagingPoolQuestionList implements Iterator
         // fau.
     }
 
+    // fau: taxGroupFilter - select questions from a random group
+    public function getSelectedQuestions(): array
+    {
+        if ($this->getSelectSize() <= 0) {
+            return [];
+        }
+
+        $candidates = [];
+        if ($this->getGroupTaxId()) {
+            $valid_groups = [];
+            foreach ($this->grouped_questions as $node_questions) {
+                $filtered = array_values(array_intersect($this->questions, $node_questions));
+                if (count($filtered) >= $this->getSelectSize()) {
+                    $valid_groups[] = $filtered;
+                }
+            }
+            if ($valid_groups === []) {
+                return [];
+            }
+            $candidates = $valid_groups[array_rand($valid_groups)];
+        } elseif (count($this->questions) >= $this->getSelectSize()) {
+            $candidates = $this->questions;
+        } else {
+            return [];
+        }
+
+        $selected_keys = (array) array_rand($candidates, $this->getSelectSize());
+        return array_values(array_intersect_key($candidates, array_flip($selected_keys)));
+    }
+    // fau.
+
     public function getQuestions(): array
     {
         return array_values($this->questions);
