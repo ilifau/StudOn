@@ -97,10 +97,7 @@ class ilRTESettings
         'sub',
         'sup',
         'u',
-        'ul',
-        // fau: nobrElement - enable nobr tag for advanced editing
-        'nobr'
-        // fau.
+        'ul'
     ];
 
     private const DEFAULT_FORUM_AND_EXERCISE_TAGS = [
