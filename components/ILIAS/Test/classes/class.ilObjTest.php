@@ -2350,7 +2350,13 @@ class ilObjTest extends ilObject
 
     public function buildStatisticsAccessFilteredParticipantList(): ilTestParticipantList
     {
-        $list = new ilTestParticipantList($this, $this->user, $this->lng, $this->db);
+        $list = new ilTestParticipantList(
+            $this,
+            $this->user,
+            $this->lng,
+            $this->db,
+            $this->participant_repository
+        );
         $list->initializeFromDbRows($this->getTestParticipants());
 
         return $list->getAccessFilteredList(
@@ -2363,7 +2369,13 @@ class ilObjTest extends ilObject
      */
     public function getAnonOnlyParticipantIds(): array
     {
-        $list = new ilTestParticipantList($this, $this->user, $this->lng, $this->db);
+        $list = new ilTestParticipantList(
+            $this,
+            $this->user,
+            $this->lng,
+            $this->db,
+            $this->participant_repository
+        );
         $list->initializeFromDbRows($this->getTestParticipants());
         if ($this->getAnonymity()) {
             return $list->getAllUserIds();
@@ -4215,7 +4227,13 @@ class ilObjTest extends ilObject
 
     public function getActiveParticipantList(): ilTestParticipantList
     {
-        $participant_list = new ilTestParticipantList($this, $this->user, $this->lng, $this->db);
+        $participant_list = new ilTestParticipantList(
+            $this,
+            $this->user,
+            $this->lng,
+            $this->db,
+            $this->participant_repository
+        );
         $participant_list->initializeFromDbRows($this->getTestParticipants());
 
         return $participant_list;
@@ -4908,6 +4926,16 @@ class ilObjTest extends ilObject
         $pass_selector->setLastFinishedPass($test_session->getLastFinishedPass());
 
         return $pass_selector->hasReportablePasses();
+    }
+
+    public function canViewPassResults(ilTestSession $test_session, int $pass): bool
+    {
+        $pass_selector = new ilTestPassesSelector($this->db, $this);
+
+        $pass_selector->setActiveId($test_session->getActiveId());
+        $pass_selector->setLastFinishedPass($test_session->getLastFinishedPass());
+
+        return $pass_selector->canViewPassResults($pass);
     }
 
     public function hasAnyTestResult(ilTestSession $test_session): bool

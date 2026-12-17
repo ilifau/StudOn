@@ -1055,15 +1055,15 @@ class ilObjectGUI implements ImplementsCreationCallback
 
     public function editAvailabilityPeriodObject(): void
     {
-        $item_ref_ids = $this->retriever->getSelectedIdsFromObjectList();
+        $requested_ids = $this->retriever->getSelectedIdsFromObjectList();
         if (!$this->checkPermissionBool('write')
-            && !$this->checkWritePermissionOnRefIdArray($item_ref_ids)) {
+            && !$this->checkWritePermissionOnRefIdArray($requested_ids)) {
             $this->tpl->setOnScreenMessage('failure', $this->lng->txt('msg_no_perm_write'));
             return;
         }
 
         $availability_period_modal = $this->getMultiObjectPropertiesManipulator()->getEditAvailabilityPeriodPropertiesModal(
-            $item_ref_ids,
+            $requested_ids,
             $this
         );
         if ($availability_period_modal !== null) {
@@ -1076,6 +1076,7 @@ class ilObjectGUI implements ImplementsCreationCallback
                 )
             );
         }
+        $this->setupCheckboxSelectorJs($requested_ids);
         $this->renderObject();
     }
 
@@ -1167,9 +1168,11 @@ class ilObjectGUI implements ImplementsCreationCallback
         if ($create_form instanceof StandardForm) {
             try {
                 $data = $create_form->withRequest($this->request)->getData();
-                return isset($data['didactic_templates'])
-                    ? $this->parseDidacticTemplateVar($data['didactic_templates'], $type)
-                    : 0;
+                if ($data !== null) {
+                    return isset($data['didactic_templates'])
+                        ? $this->parseDidacticTemplateVar($data['didactic_templates'], $type)
+                        : 0;
+                }
             } catch (InvalidArgumentException|TypeError $e) {
             }
         }
@@ -1773,9 +1776,9 @@ class ilObjectGUI implements ImplementsCreationCallback
     */
     public function deleteObject(bool $error = false): void
     {
-        $request_ids = [];
+        $requested_ids = [];
         if ($this->post_wrapper->has('id')) {
-            $request_ids = $this->post_wrapper->retrieve(
+            $requested_ids = $this->post_wrapper->retrieve(
                 'id',
                 $this->refinery->kindlyTo()->listOf($this->refinery->kindlyTo()->int())
             );
@@ -1785,21 +1788,22 @@ class ilObjectGUI implements ImplementsCreationCallback
             $this->request_wrapper->has('item_ref_id')
             && $this->request_wrapper->retrieve('item_ref_id', $this->refinery->kindlyTo()->string()) !== ""
         ) {
-            $request_ids = [$this->request_wrapper->retrieve('item_ref_id', $this->refinery->kindlyTo()->int())];
+            $requested_ids = [$this->request_wrapper->retrieve('item_ref_id', $this->refinery->kindlyTo()->int())];
         }
 
-        if ($request_ids === []) {
+        if ($requested_ids === []) {
             $this->tpl->setOnScreenMessage('failure', $this->lng->txt('no_checkbox'), true);
             $this->ctrl->returnToParent($this);
         }
 
-        $modal = $this->buildDeleletionModal(array_unique($request_ids));
+        $modal = $this->buildDeleletionModal(array_unique($requested_ids));
         $this->tpl->setVariable(
             'IL_OBJECT_EPHEMRAL_MODALS',
             $this->ui_renderer->render(
                 $modal->withOnLoad($modal->getShowSignal())
             )
         );
+        $this->setupCheckboxSelectorJs($requested_ids);
         $this->renderObject();
     }
 
@@ -2331,5 +2335,17 @@ class ilObjectGUI implements ImplementsCreationCallback
         return empty($item_array['plugin'])
             ? $this->lng->txt('obj_' . $item_array['lng'])
             : ilObjectPlugin::lookupTxtById($item_array['lng'], 'obj_' . $item_array['lng']);
+    }
+
+    private function setupCheckboxSelectorJs(
+        array $requested_ids
+    ): void {
+        $this->tpl->addJavaScript('assets/js/iliasobject.js');
+        $this->tpl->addOnLoadCode(
+            'il.iliasobject.setupList(' . PHP_EOL
+            . 'document.querySelector("#main_page_form"),' . PHP_EOL
+            . json_encode($requested_ids) . PHP_EOL
+            . ');'
+        );
     }
 }
