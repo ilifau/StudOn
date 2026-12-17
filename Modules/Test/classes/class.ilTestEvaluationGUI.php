@@ -1106,6 +1106,10 @@ class ilTestEvaluationGUI extends ilTestServiceGUI
         $passOverViewTableGUI->setActiveId($testSession->getActiveId());
         $passOverViewTableGUI->setResultPresentationEnabled(true);
         $passOverViewTableGUI->setPassDetailsCommand('outParticipantsPassDetails');
+        // fau: deleteTestPass - add command to results overview table
+        $passOverViewTableGUI->setPassDeletionCommand('confirmDeletePass');
+        $passOverViewTableGUI->setParticipantsContext();
+        // fau.
         $passOverViewTableGUI->init();
         $passOverViewTableGUI->setData($this->getPassOverviewTableData($testSession, $testPassesSelector->getExistingPasses(), true));
         $passOverViewTableGUI->setTitle($testResultHeaderLabelBuilder->getPassOverviewHeaderLabel());
@@ -1546,6 +1550,14 @@ class ilTestEvaluationGUI extends ilTestServiceGUI
 
     private function canDeletePassForActiveId(int $active_id): bool
     {
+        // fau: deleteTestPass - allow test admins to delete passes of all participants of this test
+        if ($active_id < 1) {
+            return false;
+        }
+        if ($this->hasPassDeletionAdminAccess()) {
+            return $this->testSessionFactory->getSession($active_id)->getTestId() === $this->object->getTestId();
+        }
+        // fau.
         $test_session = $this->testSessionFactory->getSession();
         return
             $active_id >= 1
@@ -1553,13 +1565,22 @@ class ilTestEvaluationGUI extends ilTestServiceGUI
             && $test_session->getTestId() === $this->object->getTestId();
     }
 
+    // fau: deleteTestPass - admin context of pass deletion requires write access
+    private function hasPassDeletionAdminAccess(): bool
+    {
+        return $this->access->checkAccess('write', '', $this->object->getRefId());
+    }
+    // fau.
+
     public function confirmDeletePass()
     {
         $context = $this->testrequest->isset('context') && $this->testrequest->raw('context') !== ''
             ? (string) $this->testrequest->raw('context')
             : ilTestPassDeletionConfirmationGUI::CONTEXT_PASS_OVERVIEW;
 
-        if (!$this->object->isPassDeletionAllowed()) {
+        // fau: deleteTestPass - use confirmation gui in context of test admin
+        $this->ctrl->saveParameter($this, 'active_id');
+        if (!$this->hasPassDeletionAdminAccess() && !$this->object->isPassDeletionAllowed()) {
             $this->redirectToPassDeletionContext($context);
             return;
         }
@@ -1569,6 +1590,11 @@ class ilTestEvaluationGUI extends ilTestServiceGUI
             ilObjTestGUI::accessViolationRedirect();
             return;
         }
+
+        if ((int) $this->testrequest->raw('pass') === $this->object->_getResultPass($active_id)) {
+            $this->tpl->setOnScreenMessage('failure', $this->lng->txt('warning_delete_scored_pass'));
+        }
+        // fau.
 
         $confirm = new ilTestPassDeletionConfirmationGUI($this->ctrl, $this->lng, $this);
         $confirm->build($active_id, (int) $this->testrequest->raw('pass'), $context);
@@ -1586,6 +1612,12 @@ class ilTestEvaluationGUI extends ilTestServiceGUI
         switch ($context) {
             case ilTestPassDeletionConfirmationGUI::CONTEXT_PASS_OVERVIEW:
 
+                // fau: deleteTestPass - use redirection in context of test admin
+                if ($this->hasPassDeletionAdminAccess() && $this->testrequest->isset('active_id')) {
+                    $this->ctrl->saveParameter($this, 'active_id');
+                    $this->ctrl->redirect($this, 'outParticipantsResultsOverview');
+                }
+                // fau.
                 $this->ctrl->redirect($this, 'outUserResultsOverview');
 
                 // no break
@@ -1605,10 +1637,14 @@ class ilTestEvaluationGUI extends ilTestServiceGUI
             ])
         );
 
-        if (!$this->object->isPassDeletionAllowed()) {
+        // fau: deleteTestPass - perform pass deletion in context of test admin
+        $this->ctrl->saveParameter($this, 'active_id');
+        $admin_access = $this->hasPassDeletionAdminAccess();
+        if (!$admin_access && !$this->object->isPassDeletionAllowed()) {
             $this->redirectToPassDeletionContext($context);
             return;
         }
+        // fau.
 
         $active_fi = (int) $this->post_wrapper->retrieve(
             'active_id',
@@ -1635,10 +1671,12 @@ class ilTestEvaluationGUI extends ilTestServiceGUI
             return;
         }
 
-        if ($pass === $this->object->_getResultPass($active_fi)) {
+        // fau: deleteTestPass - admins may delete the scored pass
+        if (!$admin_access && $pass === $this->object->_getResultPass($active_fi)) {
             $this->ctrl->redirect($this, 'outUserResultsOverview');
             return;
         }
+        // fau.
 
         $ilDB = $this->db;
 
@@ -1671,13 +1709,22 @@ class ilTestEvaluationGUI extends ilTestServiceGUI
         } elseif ($pass == $row['pass']) {
             $isActivePass = true;
             $must_renumber = false;
-        } else {
+        }
+        // fau: deleteTestPass - treat special case of phantom pass without sequence created by race condition
+        elseif (is_null($row['pass'])) {
+            $isActivePass = false;
+            $must_renumber = false;
+        }
+        // fau.
+        else {
             throw new ilTestException('This should not happen, please contact Bjoern Heyser to clean up this pass salad!');
         }
 
-        if ($isActivePass) {
-            $this->ctrl->redirect($this, 'outUserResultsOverview');
-        }
+        // fau: deleteTestPass - treat special case of phantom pass - allow to delete the active pass
+        // if ($isActivePass) {
+        //     $this->ctrl->redirect($this, 'outUserResultsOverview');
+        // }
+        // fau.
 
         if ($pass == 0 && (
             ($lastFinishedPass == 0 && $tries == 1 && $tries != $row['pass'])
