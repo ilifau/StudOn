@@ -111,7 +111,7 @@ class ilCourseMembershipGUI extends ilMembershipGUI
         $errorMessage = null;
         foreach ($DIC['component.factory']->getActivePluginsInSlot('uihk') as $plugin) {
             $hook_gui = $plugin->getUIClassInstance();
-            if (!in_array($plugin->getId(), ['cwla'])) {
+            if (!in_array($plugin->getId(), ['cwla', 'etstat'])) {
                 $errorMessage .= "The plugin " . $plugin->getId() . " is potenially not compatible with StudOn. Please contact the StudOn team.<br>";
             }
             if ($hook_gui instanceof ilUIHookPluginGUI) {
