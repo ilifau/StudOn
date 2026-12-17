@@ -623,7 +623,9 @@ class ilTestEvaluationGUI extends ilTestServiceGUI
         }
 
         $active_id = $this->testrequest->int('active_id');
-        if (!$this->canDeletePassForActiveId($active_id)) {
+        // admin context is checked by checkAdminPassDeletion()
+        if ($context !== ilTestPassDeletionConfirmationGUI::CONTEXT_PARTICIPANTS
+            && !$this->canDeletePassForActiveId($active_id)) {
             ilObjTestGUI::accessViolationRedirect();
             return;
         }
@@ -686,7 +688,8 @@ class ilTestEvaluationGUI extends ilTestServiceGUI
             return;
         }
 
-        if (!$this->canDeletePassForActiveId($active_fi)) {
+        // admin context is checked by checkAdminPassDeletion()
+        if (!$admin_context && !$this->canDeletePassForActiveId($active_fi)) {
             ilObjTestGUI::accessViolationRedirect();
             return;
         }
@@ -701,6 +704,8 @@ class ilTestEvaluationGUI extends ilTestServiceGUI
             $file_upload_data = $this->collectFileUploadsOfAttempt($active_fi, $pass);
         }
         // fau.
+
+        $ilDB = $this->db;
 
         // Get information
         $result = $ilDB->query("
